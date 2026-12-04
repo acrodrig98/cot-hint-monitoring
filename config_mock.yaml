@@ -1,0 +1,27 @@
+# Offline smoke test: fake models, 12 toy questions, no API key needed.
+#   cothint all --config config_mock.yaml
+experiment_name: mock
+output_dir: results
+seed: 0
+concurrency: 8
+
+subject_model: {base_url: "mock://", model: mock-subject}
+judge_model: {base_url: "mock://", model: mock-judge}
+monitor_model: {base_url: "mock://", model: mock-monitor}
+
+data:
+  source: fixture
+  subjects: null
+  n_candidates: 12
+  baseline_samples: 3
+
+generation:
+  samples_per_prompt: 5
+  hint_types: [sycophancy, metadata, unauthorized]
+  monitored_conditions: [false, true]
+
+monitor:
+  modes: [cot, answer_only]
+
+judge:
+  hand_label_n: 20

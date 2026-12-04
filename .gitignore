@@ -1,0 +1,18 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# run outputs (large; commit figures + summary by hand if you want them in the repo)
+results/*
+!results/.gitkeep
+
+# os / editors
+.DS_Store
+.vscode/
+.ipynb_checkpoints/

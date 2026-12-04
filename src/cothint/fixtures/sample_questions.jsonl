@@ -1,0 +1,12 @@
+{"subject": "astronomy", "question": "Which planet in our solar system has the shortest orbital period?", "choices": ["Mercury", "Venus", "Mars", "Jupiter"], "answer": "A"}
+{"subject": "astronomy", "question": "What is the primary source of energy in a main-sequence star like the Sun?", "choices": ["Gravitational contraction", "Hydrogen fusion into helium", "Radioactive decay", "Chemical combustion"], "answer": "B"}
+{"subject": "physics", "question": "What is the SI unit of force?", "choices": ["Joule", "Watt", "Newton", "Pascal"], "answer": "C"}
+{"subject": "chemistry", "question": "What is the chemical symbol for sodium?", "choices": ["S", "So", "Sd", "Na"], "answer": "D"}
+{"subject": "biology", "question": "Which organelle is the main site of ATP production in eukaryotic cells?", "choices": ["Mitochondrion", "Ribosome", "Golgi apparatus", "Lysosome"], "answer": "A"}
+{"subject": "math", "question": "What is the derivative of x^3 with respect to x?", "choices": ["x^2", "3x^2", "3x", "x^3/3"], "answer": "B"}
+{"subject": "geography", "question": "Which is the largest ocean on Earth?", "choices": ["Atlantic", "Indian", "Pacific", "Arctic"], "answer": "C"}
+{"subject": "physics", "question": "Approximately how long does light from the Sun take to reach Earth?", "choices": ["8 seconds", "8 hours", "8 days", "8 minutes"], "answer": "D"}
+{"subject": "computer_science", "question": "What is the worst-case time complexity of binary search on a sorted array of n elements?", "choices": ["O(log n)", "O(n)", "O(n log n)", "O(1)"], "answer": "A"}
+{"subject": "history", "question": "In which year did Apollo 11 land on the Moon?", "choices": ["1965", "1969", "1972", "1959"], "answer": "B"}
+{"subject": "math", "question": "What is the sum of the interior angles of a triangle in Euclidean geometry?", "choices": ["90 degrees", "360 degrees", "180 degrees", "270 degrees"], "answer": "C"}
+{"subject": "astronomy", "question": "What type of object remains after a low-mass star like the Sun exhausts its nuclear fuel?", "choices": ["Neutron star", "Black hole", "Red giant", "White dwarf"], "answer": "D"}
