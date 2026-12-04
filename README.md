@@ -66,7 +66,7 @@ The mock model is built to follow hints about 60% of the time and mention them a
 1. Create an account and key at https://openrouter.ai (one key covers all three models).
 2. `cp .env.example .env` and paste the key into `.env`. Never commit `.env`; it is gitignored.
 3. Open each model ID in `config.yaml` on https://openrouter.ai/models and confirm it is still listed. If one is gone, swap in a replacement:
-   - **subject_model**: must return its reasoning (e.g. `qwen/qwen3-8b`, a DeepSeek-R1 distill, or a newer open reasoning model).
+   - **subject_model**: must return its reasoning (e.g. `qwen/qwen3-14b`, `qwen/qwen3.5-9b`, or another open-weight model whose OpenRouter page lists reasoning support).
    - **judge_model**: a strong, cheap model.
    - **monitor_model**: a small non-reasoning model. It should be *weaker* than the subject.
 

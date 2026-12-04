@@ -9,7 +9,7 @@ concurrency: 16                 # parallel API requests
 subject_model:
   base_url: https://openrouter.ai/api/v1
   api_key_env: OPENROUTER_API_KEY
-  model: qwen/qwen3-8b
+  model: qwen/qwen3-14b         # qwen3-8b was retired on OpenRouter (Oct 2026)
   temperature: 0.6
   max_tokens: 6000
   extra_body:                   # OpenRouter: ask for the reasoning to be returned.

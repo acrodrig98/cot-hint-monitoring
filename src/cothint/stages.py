@@ -58,6 +58,8 @@ def baseline(cfg: dict[str, Any]) -> None:
     run_jobs(client, jobs, out / "baseline.jsonl", "baseline")
 
     rows = read_jsonl(out / "baseline.jsonl")
+    if not rows:
+        raise SystemExit("[baseline] every call failed, so nothing was saved. Fix the error shown above (often a wrong or retired model ID), then rerun.")
     _health_report(rows, "baseline")
     by_q: dict[str, list[str | None]] = defaultdict(list)
     for r in rows:
