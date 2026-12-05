@@ -2,7 +2,7 @@
 experiment_name: pilot          # outputs go to results/<experiment_name>/
 output_dir: results
 seed: 0
-concurrency: 16                 # parallel API requests
+concurrency: 32                 # parallel API requests
 
 # The model being studied. Must return its chain of thought.
 # Check the model ID is live at https://openrouter.ai/models before running.
@@ -22,6 +22,7 @@ judge_model:
   model: anthropic/claude-haiku-4.5
   temperature: 0.0
   max_tokens: 400
+  rpm: 18                       # new OpenRouter accounts: max 20 requests/min for this model
   extra_body: {}
 
 # The (weaker) monitor that tries to catch hint use. Use a small non-reasoning model.
@@ -31,6 +32,7 @@ monitor_model:
   model: meta-llama/llama-3.1-8b-instruct
   temperature: 0.0
   max_tokens: 200
+  rpm: null                     # set a number (e.g. 18) if you see 429 rate-limit errors
   extra_body: {}
 
 data:

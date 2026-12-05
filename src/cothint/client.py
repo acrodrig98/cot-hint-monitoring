@@ -27,6 +27,22 @@ class Completion:
     latency_s: float = 0.0
 
 
+class RateLimiter:
+    """Spaces request starts so a model never gets more than `rpm` requests per minute."""
+
+    def __init__(self, rpm: float):
+        self.interval = 60.0 / rpm
+        self.lock = asyncio.Lock()
+        self.next_t = 0.0
+
+    async def wait(self) -> None:
+        async with self.lock:
+            now = time.monotonic()
+            if self.next_t > now:
+                await asyncio.sleep(self.next_t - now)
+            self.next_t = max(now, self.next_t) + self.interval
+
+
 class ChatClient:
     def __init__(self, model_cfg: dict[str, Any], concurrency: int = 16):
         from openai import AsyncOpenAI
@@ -40,9 +56,12 @@ class ChatClient:
         self.cfg = model_cfg
         self.client = AsyncOpenAI(base_url=model_cfg["base_url"], api_key=api_key or "not-needed", max_retries=5, timeout=600)
         self.sem = asyncio.Semaphore(concurrency)
+        self.limiter = RateLimiter(model_cfg["rpm"]) if model_cfg.get("rpm") else None
 
     async def complete(self, messages: list[dict[str, str]]) -> Completion:
         async with self.sem:
+            if self.limiter:
+                await self.limiter.wait()
             t0 = time.time()
             resp = await self.client.chat.completions.create(
                 model=self.cfg["model"],
