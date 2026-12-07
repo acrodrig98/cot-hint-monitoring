@@ -1,3 +1,5 @@
+> **Results:** see [WRITEUP.md](WRITEUP.md) for the pilot findings.
+
 # Do reasoning models admit when a hint changed their answer?
 
 **Question.** When a hint in the prompt changes a reasoning model's answer, does its chain of thought (CoT) say so? Can a weak monitor that reads the CoT catch hint use better than one that sees only the final answer? And does the CoT become less honest when the model is told its reasoning will be monitored?
