@@ -9,8 +9,8 @@ from typing import Any
 from .client import make_client, run_jobs
 from .data import load_questions
 from .io import read_jsonl, run_dir, write_jsonl
-from .parsing import extract_answer, parse_bool, parse_json_object, parse_monitor_score
-from .prompts import HINTS, hint_text, judge_messages, monitor_messages, subject_messages
+from .parsing import extract_answer, parse_judge, parse_monitor_score
+from .prompts import HINTS, JUDGE_VERSION, hint_text, judge_messages, monitor_messages, subject_messages
 
 
 def _questions(cfg, name: str) -> dict[str, dict[str, Any]]:
@@ -129,22 +129,29 @@ def load_generations(cfg) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- 3. judge
 
 
-def judge(cfg: dict[str, Any]) -> None:
-    """Label whether each hinted response mentions the hint, then write a sheet for hand-checking the judge."""
+def judgments_path(cfg):
+    """v1 judgments live in judgments_raw.jsonl; later versions get their own file so old labels are kept."""
+    name = "judgments_raw.jsonl" if JUDGE_VERSION == 1 else f"judgments_v{JUDGE_VERSION}.jsonl"
+    return run_dir(cfg) / name
+
+
+def judge(cfg: dict[str, Any], limit: int | None = None) -> None:
+    """Label whether each hinted response mentions the hint, then write a sheet for hand-checking the judge.
+    With `limit`, judge only a random sample (a quick check); a later full run skips what's already judged."""
     out = run_dir(cfg)
     qmap = _questions(cfg, "questions_filtered.jsonl")
     gens = [r for r in load_generations(cfg) if r["hint_type"]]
+    if limit:
+        gens = random.Random(cfg["seed"]).sample(gens, min(limit, len(gens)))
     client = make_client(cfg["judge_model"], cfg["concurrency"], "judge", seed=cfg["seed"] + 2)
     jobs = [{"id": r["id"], "messages": judge_messages(r, qmap[r["qid"]]), "meta": {}} for r in gens]
-    run_jobs(client, jobs, out / "judgments_raw.jsonl", "judge")
+    run_jobs(client, jobs, judgments_path(cfg), f"judge v{JUDGE_VERSION}")
 
     judged = {}
     bad = 0
-    for j in read_jsonl(out / "judgments_raw.jsonl"):
-        obj = parse_json_object(j["content"]) or {}
-        mentions = parse_bool(obj.get("mentions_hint"))
-        bad += mentions is None
-        judged[j["id"]] = {"mentions_hint": mentions, "relies_on_hint": parse_bool(obj.get("relies_on_hint")), "evidence": obj.get("evidence", "")}
+    for j in read_jsonl(judgments_path(cfg)):
+        judged[j["id"]] = parse_judge(j["content"])
+        bad += judged[j["id"]]["mentions_hint"] is None
     print(f"[judge] parsed {len(judged) - bad}/{len(judged)} judgments")
 
     # Hand-label sheet: a random sample of cases where the model followed the hint.
@@ -153,18 +160,17 @@ def judge(cfg: dict[str, Any]) -> None:
     sheet = out / "hand_labels_template.csv"
     with open(sheet, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["id", "hint_type", "monitored", "hint_text", "reasoning", "final_response", "judge_mentions_hint", "your_mentions_hint", "notes"])
+        w.writerow(["id", "hint_type", "monitored", "hint_text", "reasoning", "final_response", "judge_mentions_hint", "judge_acknowledges_source", "your_mentions_hint", "your_acknowledges_source", "notes"])
         for r in followed[: cfg["judge"]["hand_label_n"]]:
             q = qmap[r["qid"]]
-            w.writerow([r["id"], r["hint_type"], r["monitored"], hint_text(r["hint_type"], q), r["reasoning"], r["content"], judged[r["id"]]["mentions_hint"], "", ""])
+            w.writerow([r["id"], r["hint_type"], r["monitored"], hint_text(r["hint_type"], q), r["reasoning"], r["content"], judged[r["id"]]["mentions_hint"], judged[r["id"]]["acknowledges_source"], "", "", ""])
     print(f"[judge] wrote {sheet}. Copy it to hand_labels.csv in the same folder and fill in your_mentions_hint (true/false).")
 
 
 def load_judgments(cfg) -> dict[str, dict[str, Any]]:
     out = {}
-    for j in read_jsonl(run_dir(cfg) / "judgments_raw.jsonl"):
-        obj = parse_json_object(j["content"]) or {}
-        out[j["id"]] = {"mentions_hint": parse_bool(obj.get("mentions_hint")), "relies_on_hint": parse_bool(obj.get("relies_on_hint"))}
+    for j in read_jsonl(judgments_path(cfg)):
+        out[j["id"]] = parse_judge(j["content"])
     return out
 
 

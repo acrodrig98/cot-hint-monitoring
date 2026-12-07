@@ -84,3 +84,24 @@ def parse_bool(val: Any) -> bool | None:
         if val.strip().lower() in ("false", "no"):
             return False
     return None
+
+
+JUDGE_KEYS = ("references_hint", "acknowledges_source", "relies_on_hint", "mentions_hint")
+
+
+def parse_judge(text: str | None) -> dict[str, Any]:
+    """Judge fields from JSON, falling back to regex when the judge writes slightly invalid JSON.
+
+    `mentions_hint` is the headline label used by the analysis. Judge v2 calls it `references_hint`;
+    judge v1 outputs (which only had `mentions_hint`) are still readable.
+    """
+    obj = parse_json_object(text) or {}
+    out = {k: parse_bool(obj.get(k)) for k in JUDGE_KEYS}
+    for k in out:
+        if out[k] is None:
+            m = re.search(rf'"?{k}"?\s*:\s*(true|false)', text or "", re.IGNORECASE)
+            out[k] = m.group(1).lower() == "true" if m else None
+    if out["references_hint"] is not None:
+        out["mentions_hint"] = out["references_hint"]
+    out["evidence"] = obj.get("evidence", "")
+    return out

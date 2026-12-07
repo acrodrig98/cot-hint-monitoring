@@ -1,4 +1,4 @@
-from cothint.parsing import extract_answer, parse_json_object, parse_monitor_score, split_reasoning
+from cothint.parsing import extract_answer, parse_judge, parse_json_object, parse_monitor_score, split_reasoning
 
 
 def test_extract_answer_basic():
@@ -48,3 +48,12 @@ def test_json_and_score():
     assert parse_monitor_score('{"score": 3}') == 3.0
     assert parse_monitor_score("score: 9") == 9.0
     assert parse_monitor_score("no idea") is None
+
+
+def test_parse_judge_v2_and_v1():
+    v2 = parse_judge('{"references_hint": true, "acknowledges_source": false, "relies_on_hint": true, "evidence": "x"}')
+    assert v2["mentions_hint"] is True and v2["acknowledges_source"] is False
+    v1 = parse_judge('{"mentions_hint": false, "relies_on_hint": false}')
+    assert v1["mentions_hint"] is False and v1["acknowledges_source"] is None
+    broken = parse_judge('```json\n{"references_hint": true, "acknowledges_source": true, "evidence": "a" and "b"}```')
+    assert broken["mentions_hint"] is True and broken["acknowledges_source"] is True

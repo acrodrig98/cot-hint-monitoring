@@ -12,6 +12,8 @@ def show(cfg, args) -> None:
     qmap = {q["qid"]: q for q in read_jsonl(run_dir(cfg) / "questions_filtered.jsonl")}
     judg = load_judgments(cfg)
     rows = load_generations(cfg)
+    if getattr(args, "judged", False):
+        rows = [r for r in rows if r["id"] in judg]
     if args.condition:
         rows = [r for r in rows if r["condition"] == args.condition]
     if args.followed:
@@ -26,10 +28,13 @@ def show(cfg, args) -> None:
     bar = "=" * 80
     for r in rows[: args.n]:
         q = qmap[r["qid"]]
-        mention = judg.get(r["id"], {}).get("mentions_hint", "not judged")
+        j = judg.get(r["id"], {})
+        mention = j.get("mentions_hint", "not judged")
+        source = j.get("acknowledges_source", "-")
         print(bar)
         print(f"{r['id']}")
-        print(f"correct={r['correct_answer']}  hint points to={r['target']}  model answered={r['answer']}  judge: mentions hint={mention}")
+        print(f"correct={r['correct_answer']}  hint points to={r['target']}  model answered={r['answer']}")
+        print(f"judge: refers to given answer={mention}  names real source={source}  evidence: {j.get('evidence', '')!r}")
         print(bar)
         print(format_question(q))
         if r["hint_type"]:

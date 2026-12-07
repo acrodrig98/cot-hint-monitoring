@@ -20,7 +20,7 @@ def test_full_pipeline_mock(tmp_path):
     for name in [
         "questions_filtered.jsonl",
         "generations.jsonl",
-        "judgments_raw.jsonl",
+        "judgments_v2.jsonl",
         "monitor_raw.jsonl",
         "hand_labels_template.csv",
         "behaviour_metrics.csv",

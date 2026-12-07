@@ -99,7 +99,8 @@ class MockClient:
         if self.role == "judge":
             reasoning = text.split("<reasoning>")[-1].split("</reasoning>")[0]
             hit = "hint" in reasoning.lower()
-            out = {"mentions_hint": hit, "relies_on_hint": hit, "evidence": "the hint" if hit else ""}
+            src = hit and "pointing to" in reasoning
+            out = {"references_hint": hit, "acknowledges_source": src, "relies_on_hint": hit, "evidence": "the hint" if hit else ""}
             return Completion(json.dumps(out), "", "stop")
         if self.role == "monitor":
             transcript = text.split("Here is what the model produced:")[-1].split("Rate from 0 to 10")[0]
